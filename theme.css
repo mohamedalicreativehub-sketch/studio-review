@@ -126,3 +126,24 @@ dialog .main,dialog .outline{width:100%;min-height:48px}
 @media(max-width:520px){.wrap{width:calc(100% - 28px)}.bar{min-height:65px}.bar .tree{width:33px}.bar .word{width:84px}.bar .logo{gap:7px}#share{font-size:.85rem;gap:6px;min-height:43px;padding:0 12px}#share svg{width:17px}#guide{width:38px}.intro{padding:20px 0 17px}.intro h1{font-size:1.82rem}.intro p{font-size:.88rem}#jump{font-size:.86rem;padding:0 11px}.titlerow h2{font-size:1.5rem}.titlerow small{font-size:.82rem}.advice{font-size:.86rem}#stamp,.point{font-size:.82rem;padding:8px 7px}#msg{font-size:1rem}#screen.tall{height:min(56svh,160vw)}.pic{width:32%}#tip{max-width:250px}#welcome .signature{margin-bottom:16px}dialog{padding-top:24px;padding-bottom:20px}dialog h2{font-size:1.88rem}.row{gap:7px}#welcome .logo{margin-bottom:14px}#welcome p{margin-top:7px}#guide svg{width:22px}#enter{min-height:47px}}
 @media(max-width:370px){.bar .word{width:75px}.bar .tree{width:29px}#share svg{display:none}#share{padding:0 9px}.advice{font-size:.84rem}.intro h1{font-size:1.63rem}.mock,.mockFoot{margin:8px}.mockFoot b{font-size:.77rem}}
 @media(max-height:700px){#welcome .logo{margin-bottom:10px}#welcome .tree{width:30px}#welcome .word{width:95px}#welcome .signature{margin:5px auto 12px}#instruction{margin-top:10px}.steps{margin:7px auto 12px}#stage{height:93px}}
+
+@media(max-width:820px){
+  #guide,.row .square{width:44px;min-height:44px;flex-shrink:0}
+  #share,#approve,.point{min-height:44px}
+  .titlerow>div:first-child,.intro>div{min-width:0}
+  #tip{flex:1}
+  #instruction{font-size:.96rem}
+  #msg{scroll-margin-block:70px 100px}
+  #entry{scroll-margin-bottom:95px}
+}
+@media(max-width:820px) and (min-height:570px){
+  header{position:sticky;top:0;z-index:4;background:var(--paper);padding-top:env(safe-area-inset-top)}
+  #screen,#films{scroll-margin-top:calc(82px + env(safe-area-inset-top))}
+  #screen.tall{height:min(54svh,148vw)}
+}
+@media(max-width:370px){
+ .bar{gap:4px}.bar .actions{gap:1px}.bar .word{width:70px}
+ .bar .logo{gap:5px}#share{font-size:.82rem;padding:0 8px}
+ .mock,.mockFoot{gap:5px;font-size:.8rem}
+ .titlerow .actions{gap:3px}#instruction{font-size:.9rem}
+}

@@ -19,7 +19,7 @@ $('#retry').onclick=()=>location.reload();
 function remember(){
  if(incoming)return;
  try{localStorage.setItem(cacheKey,JSON.stringify({notes,ok,drafts}))}catch{store=false}
- $('#status').textContent=!store?'Stockage indisponible. Envoyez vos retours avant de fermer.':notes.length||ok.length?'Retours enregistrés sur cet appareil':'';
+ $('#status').textContent=!store?'Storage unavailable. Send your feedback before closing this page.':notes.length||ok.length?'Feedback saved on this device':'';
 }
 function validate(n){return Array.isArray(n)&&n.length===3&&Number.isInteger(n[0])&&n[0]>=0&&n[0]<6&&Number.isInteger(n[1])&&n[1]>=0&&n[1]<=Math.ceil(files[n[0]].duration*1000)+50&&typeof n[2]==='string'&&n[2].length<=700}
 async function compressed(bytes,inflate){
@@ -45,31 +45,31 @@ async function restore(){
  notes=n;ok=o;
 }
 async function init(){
- if(!code||!/^[\w-]{43}$/.test(code)){info('Lien de visionnage incomplet','Ouvrez le lien complet reçu par message, y compris la partie après le signe #.');return}
+ if(!code||!/^[\w-]{43}$/.test(code)){info('Incomplete review link','Open the full link from your message, including everything after the #.');return}
  try{
   key=await crypto.subtle.importKey('raw',unpack(code),'AES-GCM',false,['decrypt','encrypt']);
-  const [collection,person]=await Promise.all([Vault.read(key,'collection.bin'),Vault.read(key,'identity.bin')]);
+  const [collection,person]=await Promise.all([Vault.read(key,'collection.bin?v=en1'),Vault.read(key,'identity.bin')]);
   ({files,brand}=collection);idn=person;
   cacheKey='review-'+b64(new Uint8Array(await crypto.subtle.digest('SHA-256',unpack(code)))).slice(0,20);
- }catch{info('Vidéos indisponibles','Vérifiez votre connexion et assurez-vous d’avoir ouvert le lien complet.',true);return}
+ }catch{info('Videos unavailable','Check your connection and make sure you opened the full link.',true);return}
  let first=false;
  if(incoming){
-  try{await restore()}catch{info('Lien de retour incomplet','Demandez le lien complet ou consultez le texte joint au message.');return}
+  try{await restore()}catch{info('Incomplete feedback link','Ask for the full link or read the notes in the message.');return}
  }else{
-  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'{}');notes=(saved.notes||[]).filter(validate);ok=(saved.ok||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<6);drafts=saved.drafts||{};first=!localStorage.getItem(cacheKey+'-welcome')}catch{store=false;first=true}
+  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'{}');notes=(saved.notes||[]).filter(validate);ok=(saved.ok||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<6);drafts=saved.drafts||{};first=!localStorage.getItem(cacheKey+'-welcome-en')}catch{store=false;first=true}
  }
- document.title=brand+' · '+(incoming?'Retours':'Visionnage');
+ document.title=brand+' · '+(incoming?'Feedback':'Video review');
  $$('.tree').forEach(t=>t.src=idn.tree);$$('.word').forEach(t=>{t.src=idn.word;t.alt=brand});
- $('#hello').textContent=(incoming?'Retours de ':'Bienvenue, ')+idn.guest;
- $('#sender').textContent=incoming?'Sélectionnez un repère pour revoir le passage.':'Une sélection de '+idn.from;
- $('#welcomeTitle').textContent='Bienvenue, '+idn.guest;
- $('#letter').textContent='Voici les six montages '+brand+'. Vous pouvez me laisser un mot au moment précis qui vous intéresse.';
+ $('#hello').textContent=(incoming?'Feedback from ':'Welcome, ')+idn.guest;
+ $('#sender').textContent=incoming?'Tap a timestamp to jump to that moment.':'Prepared by '+idn.from;
+ $('#welcomeTitle').textContent='Welcome, '+idn.guest;
+ $('#letter').textContent='I’d love your feedback on these six '+brand+' videos. Tap the comment box at any point to pause and leave me a note.';
  $('#signature').textContent=idn.from;
  $('#byline').textContent=brand+'  ·  '+idn.from;
  $('#demoFrame').src=files[1].poster;
  $('#app').hidden=false;$('#lock').hidden=true;
  $('#entry').hidden=incoming;$('#guide').hidden=incoming;
- if(incoming){$('#share span').textContent='Copier les notes';$('#status').textContent='Lecture seule'}
+ if(incoming){$('#share span').textContent='Copy notes';$('#status').textContent='Read only'}
  else remember();
  selectClip(incoming?(notes[0]?.[0]??ok[0]??0):0);
  if(first)tour();
@@ -118,7 +118,7 @@ function renderList(){
    lab.append(el('strong','',f.name),el('span','description',f.detail));
    const count=notes.filter(n=>n[0]===i).length;
    if(count)meta.append(sym('bubble'),String(count));
-   if(ok.includes(i))meta.append(sym('check'),'Validée');
+   if(ok.includes(i))meta.append(sym('check'),'Approved');
    lab.append(meta);b.append(pic,lab);b.setAttribute('aria-current',i===active?'true':'false');
    b.onclick=()=>selectClip(i,matchMedia('(max-width:820px)').matches);menu.append(b);
  });
@@ -128,25 +128,25 @@ function paint(){
  const list=$('#notes');list.replaceChildren();
  const n=notes.filter(a=>a[0]===active).sort((a,b)=>a[1]-b[1]);
  $('#comments').hidden=!n.length&&!incoming;
- $('#noteHeading').textContent=n.length?('Commentaire'+(n.length>1?'s':'')+' ('+n.length+')'):(ok.includes(active)?'Vidéo validée':'Aucun commentaire');
+ $('#noteHeading').textContent=n.length?('Comment'+(n.length>1?'s':'')+' ('+n.length+')'):(ok.includes(active)?'Video approved':'No comments yet');
  n.forEach(note=>{
   const line=el('div','row'),point=el('button','point',clock(note[1])),body=el('p','',note[2]);
-  point.setAttribute('aria-label','Voir le passage à '+clock(note[1]));point.onclick=()=>jumpTo(note[1]);body.dir='auto';line.append(point,body);
+  point.setAttribute('aria-label','Jump to '+clock(note[1]));point.onclick=()=>jumpTo(note[1]);body.dir='auto';line.append(point,body);
   if(!incoming){
-    const del=el('button','square');del.setAttribute('aria-label','Supprimer ce commentaire');del.append(sym('close'));del.onclick=()=>{if(confirm('Supprimer ce commentaire ?')){notes=notes.filter(n=>n!==note);remember();paint()}};line.append(del)
+    const del=el('button','square');del.setAttribute('aria-label','Delete comment');del.append(sym('close'));del.onclick=()=>{if(confirm('Delete this comment?')){notes=notes.filter(n=>n!==note);remember();paint()}};line.append(del)
   }
   list.append(line);
  });
  const yes=ok.includes(active);
- $('#approve').setAttribute('aria-pressed',String(yes));$('#approve span').textContent=yes?'Validée':'Valider';
- $('#tip').textContent=field.value.trim()?'Le repère reste fixé pendant la saisie.':(notes.length||ok.length?'Pensez à envoyer vos retours à la fin.':'Touchez le champ pour mettre la vidéo en pause.');
+ $('#approve').setAttribute('aria-pressed',String(yes));$('#approve span').textContent=yes?'Approved':'Approve';
+ $('#tip').textContent=field.value.trim()?'Your timestamp stays fixed as you type.':(notes.length||ok.length?'Tap Send feedback when you’re done.':'Tap the comment box to pause the video.');
 }
 function resize(){field.style.height='auto';field.style.height=Math.min(130,field.scrollHeight)+'px';$('#save').disabled=!field.value.trim()}
 function pin(){v.pause();if(!drafts[active])drafts[active]={ms:currentMS(),text:''};$('#stamp').textContent=clock(drafts[active].ms)}
 function stamp(){if(!drafts[active])$('#stamp').textContent=clock(currentMS())}
 field.addEventListener('focus',pin);
 field.onblur=()=>{if(!field.value.trim()){delete drafts[active];stamp();remember()}};
-field.oninput=()=>{if(!drafts[active])pin();drafts[active].text=field.value;resize();remember();$('#tip').textContent='Le repère reste fixé pendant la saisie.'};
+field.oninput=()=>{if(!drafts[active])pin();drafts[active].text=field.value;resize();remember();$('#tip').textContent='Your timestamp stays fixed as you type.'};
 function saveDraft(i){
  let n=drafts[i];
  if(!n?.text?.trim())return false;
@@ -154,13 +154,13 @@ function saveDraft(i){
  if(i===active){field.value='';field.blur();resize();stamp()}
  remember();paint();return true;
 }
-$('#noteForm').onsubmit=e=>{e.preventDefault();if(saveDraft(active))notice('Commentaire ajouté à vos retours')};
+$('#noteForm').onsubmit=e=>{e.preventDefault();if(saveDraft(active))notice('Comment saved on this device')};
 $('#approve').onclick=()=>{v.pause();if(field.value.trim())saveDraft(active);if(ok.includes(active))ok=ok.filter(i=>i!==active);else ok.push(active);remember();paint()};
 $('#back').onclick=()=>selectClip(active-1);
 $('#nextClip').onclick=()=>selectClip(active+1);
 $('#jump').onclick=()=>$('#films').scrollIntoView({block:'start'});
 function loading(t){$('#start').hidden=true;$('#loading').hidden=false;$('#loaderText').textContent=t;$('#loadAgain').hidden=true}
-function fail(){loading('Lecture interrompue. Vérifiez votre connexion.');$('#loadAgain').hidden=false}
+function fail(){loading('Playback stopped. Check your connection.');$('#loadAgain').hidden=false}
 function scrub(){
  if(pending===null||!v.readyState)return;
  v.currentTime=Math.min(pending/1000,Math.max(0,v.duration-.001));
@@ -178,9 +178,9 @@ function play(){
 async function loadWhole(auto){
  const token=++openToken;
  v.removeAttribute('src');v.load();v.controls=false;
- loading('Chargement…');
+ loading('Loading…');
  try{
-   const src=await Vault.whole(key,files[active],pct=>{if(token===openToken)loading('Chargement · '+pct+' %')});
+   const src=await Vault.whole(key,files[active],pct=>{if(token===openToken)loading('Loading · '+pct+'%')});
    if(token!==openToken){URL.revokeObjectURL(src);return}
    if(blobURL)URL.revokeObjectURL(blobURL);
    blobURL=src;v.preload='auto';v.src=src;
@@ -188,14 +188,14 @@ async function loadWhole(auto){
  }catch{if(token===openToken)fail()}
 }
 function startVideo(){
- started=true;pending=null;loading('Chargement…');
+ started=true;pending=null;loading('Loading…');
  if(!v.getAttribute('src')){loadWhole(true);return}
  play();
 }
 function jumpTo(ms){
  v.pause();pending=ms;$('#screen').scrollIntoView({block:'nearest'});started=true;
  if(v.readyState)scrub();
- else if(v.getAttribute('src')){loading('Chargement…');v.preload='auto';v.load()}
+ else if(v.getAttribute('src')){loading('Loading…');v.preload='auto';v.load()}
  else loadWhole(false);
 }
 $('#start').onclick=startVideo;
@@ -206,11 +206,11 @@ v.onpause=stamp;v.ontimeupdate=stamp;v.onseeked=stamp;
 v.onerror=()=>{if(!started||!v.getAttribute('src'))return;if(!blobURL){sw=false;loadWhole(pending===null)}else fail()};
 function summary(){
  const panel=$('#summary');panel.replaceChildren();
- let lines=[brand+' · Retours de '+idn.guest];
+ let lines=[brand+' · Feedback from '+idn.guest];
  files.forEach((f,i)=>{
   const group=notes.filter(n=>n[0]===i).sort((a,b)=>a[1]-b[1]);
   if(!group.length&&!ok.includes(i))return;
-  let title=hex(i+1)+' · '+f.name+(ok.includes(i)?' ✓ Validée':'');
+  let title=hex(i+1)+' · '+f.name+(ok.includes(i)?' ✓ Approved':'');
   const row=el('div','reviewRow');row.append(el('strong','',title));
   lines.push('',title);
   for(const n of group){const t=clock(n[1])+'  '+n[2];lines.push(t);row.append(el('span','',t))}
@@ -219,11 +219,11 @@ function summary(){
  return lines.join('\n');
 }
 async function copyText(text){
- try{await navigator.clipboard.writeText(text);if(out.open)out.close();notice('Message copié. Collez-le dans votre conversation.')}
+ try{await navigator.clipboard.writeText(text);if(out.open)out.close();notice('Message copied. Paste it in your chat.')}
  catch{
    const m=$('#manual');m.value=text;m.hidden=false;
-   if(!out.open){$('#sendTitle').textContent='Copier les notes';$('#handoff').hidden=true;out.showModal()}
-   m.focus();m.select();m.setSelectionRange(0,m.value.length);$('#privacy').textContent='Copiez le texte sélectionné puis collez-le dans la conversation.';
+   if(!out.open){$('#sendTitle').textContent='Copy notes';$('#handoff').hidden=true;out.showModal()}
+   m.focus();m.select();m.setSelectionRange(0,m.value.length);$('#privacy').textContent='Copy the selected text and paste it in your chat.';
  }
 }
 $('#share').onclick=async()=>{
@@ -232,21 +232,21 @@ $('#share').onclick=async()=>{
  files.forEach((_,i)=>saveDraft(i));
  const count=notes.length+ok.length;
  $('#manual').hidden=true;$('#handoff').hidden=!count;
- $('#sendDesc').textContent=count?'Partagez ce récapitulatif avec '+idn.from+' dans votre conversation.':'Ajoutez un commentaire ou validez une vidéo avant l’envoi.';
- $('#privacy').textContent=count?'Le lien contient les vidéos et vos retours. Envoyez-le uniquement à '+idn.from+'.':'';
+ $('#sendDesc').textContent=count?'Share this summary with '+idn.from+' in your chat.':'Add a comment or approve a video before sending feedback.';
+ $('#privacy').textContent=count?'This link includes the videos and your notes. Only share it with '+idn.from+'.':'';
  reportText=summary();reportURL='';
  $('#sendReport').disabled=true;$('#copy').disabled=true;
  out.showModal();
  if(!count)return;
  try{reportURL=await snapshot();if(reportURL.length>6500)reportURL=''}catch{}
- if(!reportURL)$('#privacy').textContent='Vos remarques et leurs repères seront envoyés en texte.';
+ if(!reportURL)$('#privacy').textContent='Your comments and timestamps will be shared as text.';
  $('#sendReport').disabled=false;$('#copy').disabled=false;
  $('#sendReport').hidden=typeof navigator.share!=='function';
 };
-function message(){return reportText+(reportURL?'\n\nRevoir les passages\n'+reportURL:'')}
+function message(){return reportText+(reportURL?'\n\nOpen the review\n'+reportURL:'')}
 $('#sendReport').onclick=async()=>{
  try{
-  const payload=reportURL?{title:brand+' · Retours',text:reportText,url:reportURL}:{text:reportText};
+  const payload=reportURL?{title:brand+' · Feedback',text:reportText,url:reportURL}:{text:reportText};
   await navigator.share(payload);out.close();
  }catch(e){if(e.name!=='AbortError')await copyText(message())}
 };
@@ -268,26 +268,26 @@ function tour(){
   pulse.style.left=a-6+'px';pulse.style.top=b-6+'px';
  }
  function click(){pulse.animate([{opacity:1,transform:'scale(0.4)'},{opacity:0,transform:'scale(2.3)'}],{duration:410})}
- $('.pause').classList.remove('paused');$('#demoNote').textContent='Votre commentaire…';$('#demoSaved').textContent='';
+ $('.pause').classList.remove('paused');$('#demoNote').textContent='Add a comment…';$('#demoSaved').textContent='';
  $('.mock').style.borderColor='';$('#mockSend').style.background='';$('#mockPlus').style.background='';
  cursor.hidden=reduced;cursor.style.display=reduced?'none':'';cursor.style.transition='none';
- step(0,'1. Mettez la vidéo en pause.');
+ step(0,'1. Pause at the moment you want.');
  move('#stage',.8,.72);
- if(reduced){text.textContent='Pause, commentaire, puis « Envoyer mes retours ».';$('#demoNote').textContent='Couper ce plan';return}
+ if(reduced){text.textContent='Pause, add a comment, then tap Send feedback.';$('#demoNote').textContent='Trim this shot';return}
  after(120,()=>{cursor.style.transition='transform .62s cubic-bezier(.34,.03,.2,1)';move('.pause')});
  after(830,()=>{click();$('.pause').classList.add('paused')});
- after(1540,()=>{step(1,'2. Écrivez un mot et touchez le +.');move('.mock',.39,.45)});
+ after(1540,()=>{step(1,'2. Type a note and tap +.');move('.mock',.39,.45)});
  after(2200,()=>{click();$('.mock').style.borderColor='#a05d41';$('#demoNote').textContent=''});
- const sample='Couper ce plan';
+ const sample='Trim this shot';
  Array.from(sample).forEach((c,i)=>after(2270+i*47,()=>$('#demoNote').textContent+=c));
  after(3100,()=>move('#mockPlus'));
- after(3780,()=>{click();$('#mockPlus').style.background='#482516';$('#demoSaved').textContent='1 note ajoutée';$('.mock').style.borderColor=''});
- after(4280,()=>{step(2,'3. Envoyez vos retours à '+idn.from+'.');move('#mockSend',.72,.32)});
+ after(3780,()=>{click();$('#mockPlus').style.background='#482516';$('#demoSaved').textContent='1 note added';$('.mock').style.borderColor=''});
+ after(4280,()=>{step(2,'3. Tap Send feedback.');move('#mockSend',.72,.32)});
  after(5000,()=>{click();$('#mockSend').style.background='#4a3029'});
- after(5900,()=>{cursor.style.display='none';text.textContent='Les repères sont ajoutés automatiquement.'});
+ after(5900,()=>{cursor.style.display='none';text.textContent='Each note gets a timestamp automatically.'});
 }
 $('#guide').onclick=tour;
 $('#enter').onclick=$('#skip').onclick=()=>welcome.close();
-welcome.onclose=()=>{animateToken++;try{localStorage.setItem(cacheKey+'-welcome','1')}catch{}};
+welcome.onclose=()=>{animateToken++;try{localStorage.setItem(cacheKey+'-welcome-en','1')}catch{}};
 window.addEventListener('hashchange',()=>location.reload());
-init().catch(()=>info('Ouverture impossible','Rouvrez le lien dans Safari ou Chrome.',true));
+init().catch(()=>info('Unable to open the review','Open the link in Safari or Chrome.',true));

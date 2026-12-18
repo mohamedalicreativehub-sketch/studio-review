@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr"><head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; img-src data: 'self'; media-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#fbf8f4"><title>Visionnage privé</title>
-<link rel="stylesheet" href="theme.css"><script defer src="vault.js"></script><script defer src="review.js"></script></head>
+<meta name="theme-color" content="#fbf8f4"><title>Private video review</title>
+<link rel="stylesheet" href="theme.css?v=en1"><script defer src="vault.js"></script><script defer src="review.js?v=en1"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="send" viewBox="0 0 24 24"><path d="m21 3-7 18-4-7-7-4zM10 14 21 3"/></symbol>
@@ -16,58 +16,58 @@
 <symbol id="next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
 <symbol id="bubble" viewBox="0 0 24 24"><path d="M20 14a4 4 0 0 1-4 4H9l-5 3v-7a4 4 0 0 1-1-3V8a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4Z"/></symbol>
 </svg>
-<section id="lock" class="locked"><h1 id="lockTitle">Ouverture des vidéos…</h1><p id="lockInfo"></p><button hidden class="main" id="retry">Réessayer</button></section>
+<section id="lock" class="locked"><h1 id="lockTitle">Opening videos…</h1><p id="lockInfo"></p><button hidden class="main" id="retry">Try again</button></section>
 <div id="app" hidden>
 <header><div class="wrap bar">
 <div class="logo"><img class="tree" alt=""><img class="word" alt=""></div>
-<div class="actions"><button class="square" id="guide" aria-label="Revoir le tutoriel" title="Revoir le tutoriel"><svg><use href="#help"/></svg></button>
-<button id="share" class="main"><svg><use href="#send"/></svg><span>Envoyer mes retours</span></button></div>
+<div class="actions"><button class="square" id="guide" aria-label="Replay tutorial" title="Replay tutorial"><svg><use href="#help"/></svg></button>
+<button id="share" class="main"><svg><use href="#send"/></svg><span>Send feedback</span></button></div>
 </div></header>
 <main class="wrap">
-<div class="intro"><div><h1 id="hello"></h1><p id="sender"></p></div><button id="jump" class="outline">6 vidéos</button></div>
+<div class="intro"><div><h1 id="hello"></h1><p id="sender"></p></div><button id="jump" class="outline">6 videos</button></div>
 <div class="grid">
 <section class="viewer">
 <div id="screen">
-<video id="video" playsinline webkit-playsinline controls preload="none" controlslist="nodownload noremoteplayback" aria-label="Vidéo"></video>
-<button id="start" aria-label="Lire la vidéo"><span><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor" stroke-width="1.5"/></svg></span></button>
-<div id="loading" hidden><span id="loaderText">Chargement…</span><button id="loadAgain" hidden>Réessayer</button></div>
+<video id="video" playsinline webkit-playsinline controls preload="none" controlslist="nodownload noremoteplayback" aria-label="Video"></video>
+<button id="start" aria-label="Play video"><span><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor" stroke-width="1.5"/></svg></span></button>
+<div id="loading" hidden><span id="loaderText">Loading…</span><button id="loadAgain" hidden>Try again</button></div>
 </div>
 <div class="titlerow"><div><small id="part"></small><h2 id="current"></h2></div>
-<div class="actions"><button id="back" class="square" aria-label="Vidéo précédente"><svg><use href="#prev"/></svg></button><button id="nextClip" class="square" aria-label="Vidéo suivante"><svg><use href="#next"/></svg></button></div></div>
+<div class="actions"><button id="back" class="square" aria-label="Previous video"><svg><use href="#prev"/></svg></button><button id="nextClip" class="square" aria-label="Next video"><svg><use href="#next"/></svg></button></div></div>
 <div id="entry">
-<form id="noteForm"><output id="stamp">00:00.00</output><textarea id="msg" dir="auto" rows="1" maxlength="700" placeholder="Votre commentaire…" aria-label="Votre commentaire à cet instant"></textarea><button id="save" type="submit" class="main" aria-label="Ajouter ce commentaire" disabled><svg><use href="#add"/></svg><span>Ajouter</span></button></form>
-<div class="advice"><span id="tip">Touchez le champ pour mettre la vidéo en pause.</span><button class="outline" id="approve"><svg><use href="#check"/></svg><span>Valider</span></button></div>
+<form id="noteForm"><output id="stamp">00:00.00</output><textarea id="msg" dir="auto" rows="1" maxlength="700" placeholder="Add a comment…" aria-label="Comment at this moment"></textarea><button id="save" type="submit" class="main" aria-label="Save comment" disabled><svg><use href="#add"/></svg><span>Add</span></button></form>
+<div class="advice"><span id="tip">Tap the comment box to pause the video.</span><button class="outline" id="approve"><svg><use href="#check"/></svg><span>Approve</span></button></div>
 </div>
-<section id="comments" hidden><h3 id="noteHeading">Commentaires</h3><div id="notes"></div></section>
+<section id="comments" hidden><h3 id="noteHeading">Comments</h3><div id="notes"></div></section>
 </section>
-<aside id="films"><h3>Les vidéos <span class="total">6</span></h3><div id="list"></div></aside>
+<aside id="films"><h3>Videos <span class="total">6</span></h3><div id="list"></div></aside>
 </div>
 <footer><span id="byline"></span><span id="status"></span></footer>
 </main></div>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
-<button class="square x" aria-label="Passer le tutoriel" id="skip"><svg><use href="#close"/></svg></button>
+<button class="square x" aria-label="Skip tutorial" id="skip"><svg><use href="#close"/></svg></button>
 <div class="logo"><img class="tree" alt=""><img class="word" alt=""></div>
 <h2 id="welcomeTitle"></h2>
 <p id="letter"></p><p class="signature" id="signature"></p>
 <div id="demo" aria-hidden="true">
 <div id="stage"><img id="demoFrame" alt=""><div class="pause"><i></i><i></i></div><b id="demoTime">00:18</b><div class="progress"><i></i></div></div>
-<div class="mock"><strong>00:18</strong><span id="demoNote">Votre commentaire…</span><b id="mockPlus">+</b></div>
-<div class="mockFoot"><span id="demoSaved"></span><b id="mockSend"><svg><use href="#send"/></svg>Envoyer mes retours</b></div>
+<div class="mock"><strong>00:18</strong><span id="demoNote">Add a comment…</span><b id="mockPlus">+</b></div>
+<div class="mockFoot"><span id="demoSaved"></span><b id="mockSend"><svg><use href="#send"/></svg>Send feedback</b></div>
 <svg class="pointer" viewBox="0 0 26 32"><path d="M2 2 4 26 10 20 15 30 20 27 15 17 24 16Z" stroke="white" stroke-width="2" fill="#281f19"/></svg>
 <span id="ripple"></span>
 </div>
 <div id="instruction"></div><div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
-<button id="enter" class="main">Voir les vidéos</button>
+<button id="enter" class="main">Watch videos</button>
 </dialog>
 <dialog id="outbox" aria-labelledby="sendTitle">
-<button class="square x" aria-label="Fermer" id="dismiss"><svg><use href="#close"/></svg></button>
-<h2 id="sendTitle">Mes retours</h2><p id="sendDesc"></p>
+<button class="square x" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button>
+<h2 id="sendTitle">Your feedback</h2><p id="sendDesc"></p>
 <div id="summary"></div>
 <div id="handoff">
-<button id="sendReport" class="main"><svg><use href="#send"/></svg>Partager mes retours</button>
-<button id="copy" class="outline">Copier le message</button>
+<button id="sendReport" class="main"><svg><use href="#send"/></svg>Share feedback</button>
+<button id="copy" class="outline">Copy message</button>
 </div><p class="sub" id="privacy"></p>
-<textarea readonly id="manual" hidden aria-label="Message à copier"></textarea>
+<textarea readonly id="manual" hidden aria-label="Message to copy"></textarea>
 </dialog>
 <div role="status" id="toast" hidden></div>
 </body></html>
