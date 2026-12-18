@@ -147,3 +147,27 @@ dialog .main,dialog .outline{width:100%;min-height:48px}
  .mock,.mockFoot{gap:5px;font-size:.8rem}
  .titlerow .actions{gap:3px}#instruction{font-size:.9rem}
 }
+
+#connection{display:flex;align-items:center;gap:10px;min-height:25px;color:var(--muted);font-size:.88rem;margin:9px 0 0}
+#connection[data-state=live]{color:#285e43}
+#connection[data-state=offline],#connection[data-state=full]{color:#8c3917}
+#status{display:flex;gap:8px;align-items:baseline}
+#status:before{display:inline-block;content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+#retrySync{color:var(--brand);text-decoration:underline;white-space:nowrap}
+main>#connection{margin:-12px 0 17px}
+.liveGroup{margin:20px 0 4px;font-size:1rem;font-weight:600;text-align:left;color:var(--brand)}
+.liveGroup:first-child{margin-top:12px}
+#notes .empty{padding:10px 0;font-size:.93rem}
+#mockSend{background:#e7f1e8;color:#285d40}
+#mockSend:not(.done){visibility:hidden}
+#mWait{margin-top:10px}
+#share:disabled{opacity:.65}
+#localOnly{color:var(--brand);text-decoration:underline;margin-top:10px}
+@media(max-width:520px){
+ main>#connection{margin:-7px 0 13px}
+ #connection{font-size:.84rem}
+ #msg{min-width:0}
+ .intro{gap:8px}
+ #jump,#approve,#save{flex-shrink:0}
+ .advice{align-items:center}
+}
